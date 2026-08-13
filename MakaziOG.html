@@ -1,0 +1,2670 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="ChumbaChap - Tanzania's #1 Real Estate Platform. Tafuta, kodisha, na uwekeze katika mali isiyohamishika kwa urahisi.">
+    <meta name="keywords" content="chumba, nyumba, apartment, real estate, Tanzania, Dar es Salaam, property, landlord, tenant, agent">
+    <meta name="author" content="ChumbaChap">
+    <title>MakaziOG - Pata Nyumba. Chumba. Apartment. Haraka na kwa Urahisi.</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        /* ============================================
+           CHUMBACHAP - COMPLETE RE DESIGN
+           Version: 2.0.0
+           ============================================ */
+
+        /* ============================================
+           1. CSS VARIABLES & THEMING
+           ============================================ */
+        :root {
+            /* Primary Colors */
+            --primary: #1a73e8;
+            --primary-light: #4d8cf7;
+            --primary-dark: #1557b0;
+            --primary-gradient: linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%);
+            
+            /* Secondary Colors */
+            --secondary: #f59e0b;
+            --secondary-light: #fbbf24;
+            --secondary-dark: #d97706;
+            
+            /* Success & Error */
+            --success: #10b981;
+            --success-light: #34d399;
+            --danger: #ef4444;
+            --danger-light: #f87171;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            
+            /* WhatsApp */
+            --whatsapp: #25D366;
+            --whatsapp-dark: #1da851;
+            
+            /* Neutral Colors */
+            --white: #ffffff;
+            --gray-50: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-400: #94a3b8;
+            --gray-500: #64748b;
+            --gray-600: #475569;
+            --gray-700: #334155;
+            --gray-800: #1e293b;
+            --gray-900: #0f172a;
+            
+            /* Backgrounds */
+            --bg-primary: var(--gray-50);
+            --bg-secondary: var(--white);
+            --bg-card: var(--white);
+            --bg-modal: rgba(15, 23, 42, 0.7);
+            
+            /* Text */
+            --text-primary: var(--gray-900);
+            --text-secondary: var(--gray-700);
+            --text-muted: var(--gray-500);
+            --text-inverse: var(--white);
+            
+            /* Borders */
+            --border-color: var(--gray-200);
+            --border-radius-sm: 8px;
+            --border-radius-md: 12px;
+            --border-radius-lg: 16px;
+            --border-radius-xl: 24px;
+            --border-radius-full: 9999px;
+            
+            /* Shadows */
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            
+            /* Glassmorphism */
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --glass-blur: 20px;
+            
+            /* Sizing */
+            --nav-height: 72px;
+            --header-height: 64px;
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+            
+            /* Transitions */
+            --transition-fast: 0.15s ease;
+            --transition-base: 0.25s ease;
+            --transition-slow: 0.4s ease;
+            
+            /* Fonts */
+            --font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        }
+
+        /* Dark Theme */
+        [data-theme="dark"] {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #1e293b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --glass-bg: rgba(30, 41, 59, 0.5);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.4);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
+            --bg-modal: rgba(0, 0, 0, 0.8);
+        }
+
+        /* ============================================
+           2. RESET & BASE STYLES
+           ============================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            padding-bottom: calc(var(--nav-height) + var(--safe-bottom) + 24px);
+            transition: background var(--transition-base), color var(--transition-base);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--gray-300);
+            border-radius: var(--border-radius-full);
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--gray-400);
+        }
+
+        /* ============================================
+           3. UTILITY CLASSES
+           ============================================ */
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 0 16px;
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin: 20px 0 12px;
+            color: var(--text-primary);
+        }
+
+        .section-title .see-all {
+            float: right;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--primary);
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .section-title .see-all:hover {
+            text-decoration: underline;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 12px;
+            border-radius: var(--border-radius-full);
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-success {
+            background: var(--success);
+            color: white;
+        }
+        .badge-warning {
+            background: var(--warning);
+            color: white;
+        }
+        .badge-danger {
+            background: var(--danger);
+            color: white;
+        }
+        .badge-info {
+            background: var(--info);
+            color: white;
+        }
+        .badge-primary {
+            background: var(--primary);
+            color: white;
+        }
+        .badge-verified {
+            background: #2563eb;
+            color: white;
+        }
+
+        .text-gradient {
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+        .text-muted {
+            color: var(--text-muted);
+        }
+
+        .mt-8 { margin-top: 8px; }
+        .mt-12 { margin-top: 12px; }
+        .mt-16 { margin-top: 16px; }
+        .mt-20 { margin-top: 20px; }
+        .mt-24 { margin-top: 24px; }
+        .mb-8 { margin-bottom: 8px; }
+        .mb-12 { margin-bottom: 12px; }
+        .mb-16 { margin-bottom: 16px; }
+
+        /* ============================================
+           4. LOADING SKELETON
+           ============================================ */
+        .skeleton {
+            background: var(--gray-200);
+            border-radius: var(--border-radius-md);
+            animation: pulse 1.5s ease-in-out infinite;
+            min-height: 60px;
+        }
+
+        [data-theme="dark"] .skeleton {
+            background: var(--gray-700);
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* ============================================
+           5. HEADER
+           ============================================ */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: var(--bg-secondary);
+            backdrop-filter: blur(var(--glass-blur));
+            -webkit-backdrop-filter: blur(var(--glass-blur));
+            border-bottom: 1px solid var(--border-color);
+            padding: 0 16px;
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: background var(--transition-base), border-color var(--transition-base);
+        }
+
+        .app-header .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--primary);
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .app-header .logo .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--primary-gradient);
+            border-radius: var(--border-radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .app-header .logo .logo-text {
+            font-size: 1.2rem;
+            font-weight: 800;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .header-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            font-size: 1rem;
+        }
+
+        .header-btn:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            transform: scale(1.05);
+        }
+
+        .header-btn:active {
+            transform: scale(0.92);
+        }
+
+        .header-btn .badge-dot {
+            position: relative;
+        }
+
+        .header-btn .badge-dot::after {
+            content: '';
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 8px;
+            height: 8px;
+            background: var(--danger);
+            border-radius: 50%;
+            border: 2px solid var(--bg-secondary);
+        }
+
+        /* ============================================
+           6. PAGES SYSTEM
+           ============================================ */
+        .page {
+            display: none;
+            animation: fadeSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            padding-bottom: 20px;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ============================================
+           7. HOME PAGE
+           ============================================ */
+        /* Hero Section */
+        .hero-section {
+            background: var(--primary-gradient);
+            border-radius: var(--border-radius-lg);
+            padding: 32px 24px 28px;
+            margin: 16px 0 20px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            min-height: 200px;
+        }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -30%;
+            width: 200px;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .hero-section::after {
+            content: '';
+            position: absolute;
+            bottom: -40%;
+            left: -20%;
+            width: 150px;
+            height: 150px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .hero-section .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-section h1 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            margin-bottom: 4px;
+            line-height: 1.2;
+        }
+
+        .hero-section .subtitle {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            margin-bottom: 16px;
+        }
+
+        .hero-section .hero-stats {
+            display: flex;
+            gap: 24px;
+            margin-top: 12px;
+        }
+
+        .hero-section .hero-stats .stat-item {
+            text-align: center;
+        }
+
+        .hero-section .hero-stats .stat-item .number {
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .hero-section .hero-stats .stat-item .label {
+            font-size: 0.7rem;
+            opacity: 0.8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Quick Search */
+        .quick-search {
+            background: var(--bg-secondary);
+            border-radius: var(--border-radius-lg);
+            padding: 20px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-color);
+            margin-bottom: 20px;
+            transition: all var(--transition-base);
+        }
+
+        .quick-search .search-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .quick-search .search-row input,
+        .quick-search .search-row select {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--border-radius-md);
+            font-size: 0.95rem;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: all var(--transition-fast);
+            font-family: var(--font-family);
+        }
+
+        .quick-search .search-row input:focus,
+        .quick-search .search-row select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(26, 115, 232, 0.1);
+        }
+
+        .quick-search .search-row .search-btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: var(--border-radius-md);
+            background: var(--primary-gradient);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            white-space: nowrap;
+            font-family: var(--font-family);
+        }
+
+        .quick-search .search-row .search-btn:active {
+            transform: scale(0.95);
+        }
+
+        .quick-search .filter-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .quick-search .filter-chips .chip {
+            padding: 6px 14px;
+            border-radius: var(--border-radius-full);
+            border: 1px solid var(--border-color);
+            background: var(--bg-primary);
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            font-family: var(--font-family);
+        }
+
+        .quick-search .filter-chips .chip:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .quick-search .filter-chips .chip.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Categories */
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin: 16px 0 20px;
+        }
+
+        .category-item {
+            background: var(--bg-secondary);
+            border-radius: var(--border-radius-md);
+            padding: 16px 8px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            box-shadow: var(--shadow-sm);
+            text-decoration: none;
+            color: var(--text-primary);
+        }
+
+        .category-item:active {
+            transform: scale(0.95);
+        }
+
+        .category-item .icon {
+            font-size: 1.8rem;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+
+        .category-item .label {
+            font-size: 0.7rem;
+            font-weight: 500;
+            display: block;
+        }
+
+        /* Featured Listings */
+        .listings-scroll {
+            display: flex;
+            gap: 16px;
+            overflow-x: auto;
+            padding: 4px 0 12px;
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .listings-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+        .listing-card-horizontal {
+            min-width: 260px;
+            max-width: 280px;
+            flex-shrink: 0;
+            background: var(--bg-secondary);
+            border-radius: var(--border-radius-md);
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            scroll-snap-align: start;
+            transition: all var(--transition-fast);
+            text-decoration: none;
+            color: var(--text-primary);
+        }
+
+        .listing-card-horizontal:active {
+            transform: scale(0.98);
+        }
+
+        .listing-card-horizontal .img-wrapper {
+            position: relative;
+            height: 160px;
+            overflow: hidden;
+        }
+
+        .listing-card-horizontal .img-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform var(--transition-slow);
+        }
+
+        .listing-card-horizontal:hover .img-wrapper img {
+            transform: scale(1.05);
+        }
+
+        .listing-card-horizontal .img-wrapper .badge-top {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+        }
+
+        .listing-card-horizontal .img-wrapper .badge-top-right {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+        }
+
+        .listing-card-horizontal .img-wrapper .favorite-btn {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            width: 32px;
+            height: 32px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 50%;
+            border: none;
+            color: white;
+            font-size: 0.9rem;
+            cursor: pointer;
+            backdrop-filter: blur(4px);
+            transition: all var(--transition-fast);
+        }
+
+        .listing-card-horizontal .img-wrapper .favorite-btn:active {
+            transform: scale(0.85);
+        }
+
+        .listing-card-horizontal .img-wrapper .favorite-btn.active {
+            color: #ef4444;
+            background: rgba(239, 68, 68, 0.2);
+        }
+
+        .listing-card-horizontal .body {
+            padding: 12px 14px 14px;
+        }
+
+        .listing-card-horizontal .body .title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 2px;
+            display: -webkit-box;
+            -webkit-line-clamp: 1;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .listing-card-horizontal .body .location {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .listing-card-horizontal .body .price {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .listing-card-horizontal .body .amenities-mini {
+            display: flex;
+            gap: 8px;
+            margin-top: 6px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .listing-card-horizontal .body .amenities-mini span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* ============================================
+           8. LISTINGS PAGE
+           ============================================ */
+        .listings-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 16px 0 12px;
+        }
+
+        .listings-header .count {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .listings-header .sort-btn {
+            padding: 8px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-full);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            font-family: var(--font-family);
+        }
+
+        .listings-header .sort-btn:active {
+            transform: scale(0.95);
+        }
+
+        .listings-grid-vertical {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+            padding: 4px 0 16px;
+        }
+
+        .listing-card-vertical {
+            background: var(--bg-secondary);
+            border-radius: var(--border-radius-md);
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            transition: all var(--transition-fast);
+            text-decoration: none;
+            color: var(--text-primary);
+        }
+
+        .listing-card-vertical:active {
+            transform: scale(0.99);
+        }
+
+        .listing-card-vertical .img-wrapper {
+            position: relative;
+            height: 200px;
+            overflow: hidden;
+        }
+
+        .listing-card-vertical .img-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .listing-card-vertical .img-wrapper .badge-top {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+        }
+
+        .listing-card-vertical .img-wrapper .badge-top-right {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+        }
+
+        .listing-card-vertical .img-wrapper .property-id {
+            position: absolute;
+            bottom: 12px;
+            left: 12px;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            padding: 4px 12px;
+            border-radius: var(--border-radius-full);
+            font-size: 0.7rem;
+            color: white;
+        }
+
+        .listing-card-vertical .body {
+            padding: 14px 16px 16px;
+        }
+
+        .listing-card-vertical .body .title-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .listing-card-vertical .body .title-row .title {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .listing-card-vertical .body .title-row .price {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .listing-card-vertical .body .location {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin: 4px 0 8px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .listing-card-vertical .body .features {
+            display: flex;
+            gap: 16px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .listing-card-vertical .body .features span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .listing-card-vertical .body .amenities-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .listing-card-vertical .body .amenities-tags span {
+            padding: 4px 12px;
+            border-radius: var(--border-radius-full);
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+        }
+
+        .listing-card-vertical .body .actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .listing-card-vertical .body .actions button {
+            flex: 1;
+            padding: 10px 16px;
+            border: none;
+            border-radius: var(--border-radius-md);
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            font-family: var(--font-family);
+        }
+
+        .listing-card-vertical .body .actions button:active {
+            transform: scale(0.95);
+        }
+
+        .listing-card-vertical .body .actions .btn-detail {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .listing-card-vertical .body .actions .btn-whatsapp {
+            background: var(--whatsapp);
+            color: white;
+        }
+
+        /* ============================================
+           9. MAP PAGE
+           ============================================ */
+        #map {
+            height: 500px;
+            border-radius: var(--border-radius-lg);
+            margin: 16px 0;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+
+        .map-controls {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .map-controls button {
+            padding: 8px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-full);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            font-family: var(--font-family);
+        }
+
+        .map-controls button:active {
+            transform: scale(0.95);
+        }
+
+        .map-controls button.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* ============================================
+           10. SERVICES PAGE
+           ============================================ */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin: 16px 0;
+        }
+
+        .service-card {
+            background: var(--bg-secondary);
+            border-radius: var(--border-radius-md);
+            padding: 20px 16px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            transition: all var(--transition-fast);
+            cursor: pointer;
+        }
+
+        .service-card:active {
+            transform: scale(0.96);
+        }
+
+        .service-card .icon {
+            font-size: 2.2rem;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .service-card h4 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .service-card p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .service-card .btn-service {
+            padding: 6px 20px;
+            border: none;
+            border-radius: var(--border-radius-full);
+            background: var(--primary-gradient);
+            color: white;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            font-family: var(--font-family);
+        }
+
+        .service-card .btn-service:active {
+            transform: scale(0.95);
+        }
+
+        /* ============================================
+           11. CONTACT PAGE
+           ============================================ */
+        .contact-card {
+            background: var(--bg-secondary);
+            border-radius: var(--border-radius-lg);
+            padding: 24px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            margin: 16px 0;
+            text-align: center;
+        }
+
+        .contact-card .icon {
+            font-size: 3rem;
+            margin-bottom: 12px;
+        }
+
+        .contact-card .icon.whatsapp {
+            color: var(--whatsapp);
+        }
+        .contact-card .icon.email {
+            color: var(--primary);
+        }
+        .contact-card .icon.phone {
+            color: var(--secondary);
+        }
+
+        .contact-card h3 {
+            margin-bottom: 4px;
+        }
+
+        .contact-card p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .contact-card .contact-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 8px 0 12px;
+        }
+
+        .contact-card .btn-contact {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: var(--border-radius-md);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            font-family: var(--font-family);
+            color: white;
+        }
+
+        .contact-card .btn-contact:active {
+            transform: scale(0.97);
+        }
+
+        .contact-card .btn-contact.whatsapp {
+            background: var(--whatsapp);
+        }
+        .contact-card .btn-contact.primary {
+            background: var(--primary-gradient);
+        }
+
+        /* ============================================
+           12. BOTTOM NAVIGATION
+           ============================================ */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 200;
+            background: var(--bg-secondary);
+            backdrop-filter: blur(var(--glass-blur));
+            -webkit-backdrop-filter: blur(var(--glass-blur));
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            height: calc(var(--nav-height) + var(--safe-bottom));
+            padding-bottom: var(--safe-bottom);
+            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.06);
+            transition: background var(--transition-base), border-color var(--transition-base);
+        }
+
+        @media (min-width: 600px) {
+            .bottom-nav {
+                max-width: 480px;
+                left: 50%;
+                transform: translateX(-50%);
+                border-radius: var(--border-radius-lg) var(--border-radius-lg) 0 0;
+            }
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.6rem;
+            font-weight: 500;
+            cursor: pointer;
+            padding: 4px 12px;
+            transition: all var(--transition-fast);
+            position: relative;
+            font-family: var(--font-family);
+            text-decoration: none;
+            min-width: 56px;
+        }
+
+        .nav-item .nav-icon {
+            font-size: 1.3rem;
+            transition: all var(--transition-fast);
+        }
+
+        .nav-item .nav-label {
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+        }
+
+        .nav-item.active .nav-icon {
+            transform: translateY(-3px);
+        }
+
+        .nav-item .badge-dot {
+            position: absolute;
+            top: 2px;
+            right: 4px;
+            width: 8px;
+            height: 8px;
+            background: var(--danger);
+            border-radius: 50%;
+            border: 2px solid var(--bg-secondary);
+        }
+
+        .nav-item:active {
+            transform: scale(0.92);
+        }
+
+        /* ============================================
+           13. MODAL (Bottom Sheet)
+           ============================================ */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 300;
+            background: var(--bg-modal);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            justify-content: center;
+            align-items: flex-end;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-sheet {
+            background: var(--bg-secondary);
+            border-radius: var(--border-radius-xl) var(--border-radius-xl) 0 0;
+            width: 100%;
+            max-width: 480px;
+            max-height: 85vh;
+            padding: 16px 20px 30px;
+            overflow-y: auto;
+            animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: background var(--transition-base);
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(60px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-sheet .handle {
+            width: 40px;
+            height: 4px;
+            background: var(--gray-300);
+            border-radius: var(--border-radius-full);
+            margin: 0 auto 16px;
+        }
+
+        [data-theme="dark"] .modal-sheet .handle {
+            background: var(--gray-600);
+        }
+
+        .modal-sheet .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .modal-sheet .modal-header h3 {
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+
+        .modal-sheet .modal-header .close-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: none;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-sheet .modal-header .close-btn:active {
+            transform: scale(0.9);
+        }
+
+        .modal-sheet .modal-body {
+            color: var(--text-secondary);
+        }
+
+        .modal-sheet .modal-body img {
+            width: 100%;
+            border-radius: var(--border-radius-md);
+            margin-bottom: 12px;
+        }
+
+        .modal-sheet .modal-body .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-sheet .modal-body .detail-row .label {
+            color: var(--text-muted);
+        }
+
+        .modal-sheet .modal-body .detail-row .value {
+            font-weight: 500;
+        }
+
+        /* ============================================
+           14. TOAST NOTIFICATION
+           ============================================ */
+        .toast {
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 400;
+            padding: 14px 24px;
+            border-radius: var(--border-radius-md);
+            font-weight: 500;
+            font-size: 0.9rem;
+            box-shadow: var(--shadow-xl);
+            animation: toastIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            max-width: 90%;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .toast-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .toast-error {
+            background: var(--danger);
+            color: white;
+        }
+
+        .toast-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .toast-info {
+            background: var(--primary);
+            color: white;
+        }
+
+        @keyframes toastIn {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        @keyframes toastOut {
+            from {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-30px);
+            }
+        }
+
+        /* ============================================
+           15. RESPONSIVE ADJUSTMENTS
+           ============================================ */
+        @media (max-width: 380px) {
+            .categories-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .services-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .hero-section h1 {
+                font-size: 1.3rem;
+            }
+            .quick-search .search-row {
+                flex-wrap: wrap;
+            }
+            .quick-search .search-row input,
+            .quick-search .search-row select {
+                flex: 1 1 100%;
+            }
+            .quick-search .search-row .search-btn {
+                flex: 1 1 100%;
+            }
+            .listing-card-vertical .img-wrapper {
+                height: 160px;
+            }
+        }
+
+        @media (min-width: 481px) {
+            .container {
+                padding: 0 24px;
+            }
+            .listing-card-horizontal {
+                min-width: 280px;
+                max-width: 300px;
+            }
+            .listing-card-horizontal .img-wrapper {
+                height: 180px;
+            }
+            .listing-card-vertical .img-wrapper {
+                height: 220px;
+            }
+        }
+
+        /* ============================================
+           16. PRINT STYLES
+           ============================================ */
+        @media print {
+            .bottom-nav,
+            .app-header,
+            .header-actions {
+                display: none !important;
+            }
+            body {
+                padding-bottom: 0 !important;
+            }
+            .page {
+                display: block !important;
+            }
+            .page:not(.active) {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================
+    HEADER
+    ============================================ -->
+    <header class="app-header" id="appHeader">
+        <a href="#" class="logo" onclick="navigateTo('home')" aria-label="ChumbaChap Home">
+            <div class="logo-icon">
+                <i class="fas fa-home"></i>
+            </div>
+            <span class="logo-text">ChumbaChap</span>
+        </a>
+        <div class="header-actions">
+            <button class="header-btn" onclick="toggleTheme()" id="themeBtn" aria-label="Toggle theme">
+                <i class="fas fa-moon" id="themeIcon"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- ============================================
+    MAIN CONTENT
+    ============================================ -->
+    <main class="container">
+
+        <!-- ==========================================
+        PAGE: HOME
+        ========================================== -->
+        <section class="page active" id="page-home" role="tabpanel" aria-label="Home">
+
+            <!-- Hero Section -->
+            <div class="hero-section">
+                <div class="hero-content">
+                    <h1>🏠 Tafuta Nyumba Yako</h1>
+                    <p class="subtitle">ChumbaChap - Jukwaa #1 la Mali Tanzania</p>
+                    <div class="hero-stats">
+                        <div class="stat-item">
+                            <div class="number" id="statProperties">1,247+</div>
+                            <div class="label">Vyumba</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="number" id="statLandlords">320+</div>
+                            <div class="label">Wamiliki</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="number" id="statAgents">45+</div>
+                            <div class="label">Mawakala</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Search -->
+            <div class="quick-search">
+                <div class="search-row">
+                    <input type="text" id="searchInput" placeholder="🔍 Tafuta eneo, mtaa, au jina..." />
+                    <button class="search-btn" onclick="performSearch()">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+                <div class="filter-chips" id="filterChips">
+                    <button class="chip active" data-filter="all">Zote</button>
+                    <button class="chip" data-filter="chumba">Chumba</button>
+                    <button class="chip" data-filter="self-contained">Self-Contained</button>
+                    <button class="chip" data-filter="apartment">Apartment</button>
+                    <button class="chip" data-filter="studio">Studio</button>
+                </div>
+            </div>
+
+            <!-- Categories -->
+            <div class="categories-grid">
+                <a href="#" class="category-item" onclick="navigateTo('listings'); return false;">
+                    <div class="icon"><i class="fas fa-building"></i></div>
+                    <span class="label">Vyumba</span>
+                </a>
+                <a href="#" class="category-item" onclick="navigateTo('listings'); filterByType('apartment'); return false;">
+                    <div class="icon"><i class="fas fa-city"></i></div>
+                    <span class="label">Apartments</span>
+                </a>
+                <a href="#" class="category-item" onclick="navigateTo('map'); return false;">
+                    <div class="icon"><i class="fas fa-map-pin"></i></div>
+                    <span class="label">Karibu Nami</span>
+                </a>
+                <a href="#" class="category-item" onclick="navigateTo('services'); return false;">
+                    <div class="icon"><i class="fas fa-tools"></i></div>
+                    <span class="label">Huduma</span>
+                </a>
+            </div>
+
+            <!-- Featured Properties -->
+            <div class="section-title">
+                ⭐ Vyumba Maarufu
+                <span class="see-all" onclick="navigateTo('listings')">Tazama Zote →</span>
+            </div>
+            <div class="listings-scroll" id="homeListings"></div>
+
+            <!-- Popular Locations -->
+            <div class="section-title">
+                📍 Maeneo Maarufu
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:20px;">
+                <div style="background:var(--bg-secondary);border-radius:var(--border-radius-md);padding:12px 16px;border:1px solid var(--border-color);cursor:pointer;" onclick="searchByLocation('Sinza')">
+                    <span style="font-weight:600;">Sinza</span>
+                    <span style="display:block;font-size:0.8rem;color:var(--text-muted);">45+ vyumba</span>
+                </div>
+                <div style="background:var(--bg-secondary);border-radius:var(--border-radius-md);padding:12px 16px;border:1px solid var(--border-color);cursor:pointer;" onclick="searchByLocation('Mbezi')">
+                    <span style="font-weight:600;">Mbezi Beach</span>
+                    <span style="display:block;font-size:0.8rem;color:var(--text-muted);">32+ vyumba</span>
+                </div>
+                <div style="background:var(--bg-secondary);border-radius:var(--border-radius-md);padding:12px 16px;border:1px solid var(--border-color);cursor:pointer;" onclick="searchByLocation('Kimara')">
+                    <span style="font-weight:600;">Kimara</span>
+                    <span style="display:block;font-size:0.8rem;color:var(--text-muted);">28+ vyumba</span>
+                </div>
+                <div style="background:var(--bg-secondary);border-radius:var(--border-radius-md);padding:12px 16px;border:1px solid var(--border-color);cursor:pointer;" onclick="searchByLocation('Mwenge')">
+                    <span style="font-weight:600;">Mwenge</span>
+                    <span style="display:block;font-size:0.8rem;color:var(--text-muted);">20+ vyumba</span>
+                </div>
+            </div>
+
+            <!-- Services Preview -->
+            <div class="section-title">
+                🛠️ Huduma Zetu
+                <span class="see-all" onclick="navigateTo('services')">Zote →</span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:20px;">
+                <div style="background:var(--bg-secondary);border-radius:var(--border-radius-md);padding:14px 12px;text-align:center;border:1px solid var(--border-color);" onclick="navigateTo('services')">
+                    <div style="font-size:1.5rem;color:var(--primary);">🚚</div>
+                    <span style="font-size:0.8rem;font-weight:500;">Kuhamisha</span>
+                </div>
+                <div style="background:var(--bg-secondary);border-radius:var(--border-radius-md);padding:14px 12px;text-align:center;border:1px solid var(--border-color);" onclick="navigateTo('services')">
+                    <div style="font-size:1.5rem;color:var(--primary);">🧹</div>
+                    <span style="font-size:0.8rem;font-weight:500;">Usafi</span>
+                </div>
+                <div style="background:var(--bg-secondary);border-radius:var(--border-radius-md);padding:14px 12px;text-align:center;border:1px solid var(--border-color);" onclick="navigateTo('services')">
+                    <div style="font-size:1.5rem;color:var(--primary);">🛋️</div>
+                    <span style="font-size:0.8rem;font-weight:500;">Samani</span>
+                </div>
+                <div style="background:var(--bg-secondary);border-radius:var(--border-radius-md);padding:14px 12px;text-align:center;border:1px solid var(--border-color);" onclick="navigateTo('services')">
+                    <div style="font-size:1.5rem;color:var(--primary);">🔧</div>
+                    <span style="font-size:0.8rem;font-weight:500;">Ufundi</span>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ==========================================
+        PAGE: LISTINGS
+        ========================================== -->
+        <section class="page" id="page-listings" role="tabpanel" aria-label="Listings">
+
+            <div class="listings-header">
+                <div>
+                    <h2 style="font-size:1.2rem;font-weight:700;">🏡 Vyumba Vyote</h2>
+                    <span class="count" id="listingCount">Vyumba 0</span>
+                </div>
+                <button class="sort-btn" onclick="toggleSort()">
+                    <i class="fas fa-sort"></i> Panga
+                </button>
+            </div>
+
+            <div class="listings-grid-vertical" id="allListings"></div>
+
+        </section>
+
+        <!-- ==========================================
+        PAGE: MAP
+        ========================================== -->
+        <section class="page" id="page-map" role="tabpanel" aria-label="Map">
+
+            <h2 style="font-size:1.2rem;font-weight:700;margin:16px 0 8px;">🗺️ Ramani ya Vyumba</h2>
+
+            <div class="map-controls">
+                <button class="active" onclick="setMapView('all')">Zote</button>
+                <button onclick="setMapView('sinza')">Sinza</button>
+                <button onclick="setMapView('mbezi')">Mbezi</button>
+                <button onclick="setMapView('kimara')">Kimara</button>
+                <button onclick="setMapView('mwenge')">Mwenge</button>
+                <button onclick="setMapView('nearme')">
+                    <i class="fas fa-location-dot"></i> Karibu
+                </button>
+            </div>
+
+            <div id="map"></div>
+
+            <div style="margin:12px 0;padding:12px 16px;background:var(--bg-secondary);border-radius:var(--border-radius-md);border:1px solid var(--border-color);">
+                <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:0.8rem;">
+                    <span>📍 <span id="mapPropertyCount">Vyumba 0</span> kwenye ramani</span>
+                    <span>🟢 Bonyeza alama kuona maelezo</span>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ==========================================
+        PAGE: SERVICES
+        ========================================== -->
+        <section class="page" id="page-services" role="tabpanel" aria-label="Services">
+
+            <h2 style="font-size:1.2rem;font-weight:700;margin:16px 0 8px;">🛠️ Huduma Zetu</h2>
+            <p class="text-muted" style="margin-bottom:12px;">Huduma zote unazohitaji kwa uhamiaji wako</p>
+
+            <div class="services-grid">
+                <div class="service-card" onclick="showService('moving')">
+                    <div class="icon"><i class="fas fa-truck-moving"></i></div>
+                    <h4>Kuhamisha</h4>
+                    <p>Gari na wafanyakazi</p>
+                    <button class="btn-service">Angalia</button>
+                </div>
+                <div class="service-card" onclick="showService('cleaning')">
+                    <div class="icon"><i class="fas fa-broom"></i></div>
+                    <h4>Usafi wa Nyumba</h4>
+                    <p>Kabla na baada ya uhamiaji</p>
+                    <button class="btn-service">Angalia</button>
+                </div>
+                <div class="service-card" onclick="showService('furniture')">
+                    <div class="icon"><i class="fas fa-couch"></i></div>
+                    <h4>Kukodisha Samani</h4>
+                    <p>Vitanda, kabati, meza</p>
+                    <button class="btn-service">Angalia</button>
+                </div>
+                <div class="service-card" onclick="showService('utilities')">
+                    <div class="icon"><i class="fas fa-wifi"></i></div>
+                    <h4>Mawasiliano</h4>
+                    <p>Wi-Fi, umeme, maji</p>
+                    <button class="btn-service">Angalia</button>
+                </div>
+                <div class="service-card" onclick="showService('painting')">
+                    <div class="icon"><i class="fas fa-paint-roller"></i></div>
+                    <h4>Uchoraji</h4>
+                    <p>Rangi na mapambo</p>
+                    <button class="btn-service">Angalia</button>
+                </div>
+                <div class="service-card" onclick="showService('security')">
+                    <div class="icon"><i class="fas fa-shield-alt"></i></div>
+                    <h4>Usalama</h4>
+                    <p>Milango, kamera, walinzi</p>
+                    <button class="btn-service">Angalia</button>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ==========================================
+        PAGE: CONTACT
+        ========================================== -->
+        <section class="page" id="page-contact" role="tabpanel" aria-label="Contact">
+
+            <h2 style="font-size:1.2rem;font-weight:700;margin:16px 0 8px;">📞 Wasiliana Nasi</h2>
+            <p class="text-muted" style="margin-bottom:12px;">Tupatie ujumbe, tutakujibu haraka</p>
+
+            <div class="contact-card">
+                <div class="icon whatsapp"><i class="fab fa-whatsapp"></i></div>
+                <h3>WhatsApp</h3>
+                <p>Mazungumzo ya haraka na timu yetu</p>
+                <div class="contact-value">+255 610 222 824</div>
+                <button class="btn-contact whatsapp" onclick="window.open('https://wa.me/255610222824','_blank')">
+                    <i class="fab fa-whatsapp"></i> Piga WhatsApp Sasa
+                </button>
+            </div>
+
+            <div class="contact-card">
+                <div class="icon email"><i class="fas fa-envelope"></i></div>
+                <h3>Barua Pepe</h3>
+                <p>Tuma swali lako kwa barua pepe</p>
+                <div class="contact-value">info@chumbachap.com</div>
+                <button class="btn-contact primary" onclick="window.location.href='mailto:info@chumbachap.com'">
+                    <i class="fas fa-envelope"></i> Tuma Barua Pepe
+                </button>
+            </div>
+
+            <div class="contact-card">
+                <div class="icon phone"><i class="fas fa-phone"></i></div>
+                <h3>Simu</h3>
+                <p>Piga simu moja kwa moja</p>
+                <div class="contact-value">+255 610 222 824</div>
+                <button class="btn-contact primary" onclick="window.location.href='tel:+255610222824'">
+                    <i class="fas fa-phone"></i> Piga Simu
+                </button>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- ============================================
+    BOTTOM NAVIGATION
+    ============================================ -->
+    <nav class="bottom-nav" id="bottomNav" role="navigation" aria-label="Main Navigation">
+        <button class="nav-item active" data-page="home" aria-current="page">
+            <span class="nav-icon"><i class="fas fa-home"></i></span>
+            <span class="nav-label">Nyumbani</span>
+        </button>
+        <button class="nav-item" data-page="listings">
+            <span class="nav-icon"><i class="fas fa-building"></i></span>
+            <span class="nav-label">Vyumba</span>
+        </button>
+        <button class="nav-item" data-page="map">
+            <span class="nav-icon"><i class="fas fa-map"></i></span>
+            <span class="nav-label">Ramani</span>
+        </button>
+        <button class="nav-item" data-page="services">
+            <span class="nav-icon"><i class="fas fa-tools"></i></span>
+            <span class="nav-label">Huduma</span>
+        </button>
+        <button class="nav-item" data-page="contact">
+            <span class="nav-icon"><i class="fas fa-headset"></i></span>
+            <span class="nav-label">Wasiliana</span>
+            <span class="badge-dot"></span>
+        </button>
+    </nav>
+
+    <!-- ============================================
+    MODAL (Bottom Sheet)
+    ============================================ -->
+    <div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true">
+        <div class="modal-sheet">
+            <div class="handle"></div>
+            <div class="modal-header">
+                <h3 id="modalTitle">Maelezo</h3>
+                <button class="close-btn" onclick="closeModal()" aria-label="Close modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- Dynamic content -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================
+    SCRIPTS
+    ============================================ -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+    </script>
+    <script>
+        // ============================================================
+        // CHUMBACHAP - COMPLETE APPLICATION LOGIC
+        // Version: 2.0.0
+        // ============================================================
+
+        // ============================================================
+        // 1. DATA LAYER
+        // ============================================================
+        const LISTINGS = [{
+            id: 1,
+            title: "Chumba Kisasa - Sinza",
+            location: "Sinza, Dar es Salaam",
+            price: 150000,
+            type: "self-contained",
+            bedrooms: 1,
+            bathrooms: 1,
+            parking: true,
+            amenities: ["Maji", "Umeme", "Wi-Fi"],
+            verified: true,
+            coords: [-6.7924, 39.2083],
+            description: "Chumba cha kisasa chenye mazingira mazuri na usalama wa juu. Karibu na shule na masoko.",
+            images: [
+                "https://picsum.photos/seed/1a/800/600",
+                "https://picsum.photos/seed/1b/800/600",
+                "https://picsum.photos/seed/1c/800/600"
+            ],
+            features: {
+                size: "25m²",
+                floor: "Ghorofa ya 2",
+                yearBuilt: 2020,
+                availableDate: "2026-09-01"
+            },
+            landlord: "John M.",
+            phone: "+255 712 345 678",
+            status: "available",
+            views: 245,
+            favorites: 32
+        }, {
+            id: 2,
+            title: "Apartment Familia - Mbezi Beach",
+            location: "Mbezi Beach, Dar es Salaam",
+            price: 300000,
+            type: "apartment",
+            bedrooms: 3,
+            bathrooms: 2,
+            parking: true,
+            amenities: ["Maji", "Umeme", "Wi-Fi", "Parking", "Generator"],
+            verified: true,
+            coords: [-6.7236, 39.2151],
+            description: "Apartment kubwa yenye vyumba 3, jikoni kubwa na sebule. Iko karibu na pwani na huduma mbalimbali.",
+            images: [
+                "https://picsum.photos/seed/2a/800/600",
+                "https://picsum.photos/seed/2b/800/600",
+                "https://picsum.photos/seed/2c/800/600"
+            ],
+            features: {
+                size: "85m²",
+                floor: "Ghorofa ya 1",
+                yearBuilt: 2018,
+                availableDate: "2026-08-15"
+            },
+            landlord: "Sarah K.",
+            phone: "+255 713 456 789",
+            status: "available",
+            views: 189,
+            favorites: 28
+        }, {
+            id: 3,
+            title: "Bedsitter - Kimara",
+            location: "Kimara, Dar es Salaam",
+            price: 80000,
+            type: "chumba",
+            bedrooms: 1,
+            bathrooms: 0,
+            parking: false,
+            amenities: ["Maji", "Umeme"],
+            verified: false,
+            coords: [-6.7735, 39.2126],
+            description: "Bedsitter nzuri kwa wanafunzi na vijana wanaofanya kazi. Eneo lenye usalama na huduma za karibu.",
+            images: [
+                "https://picsum.photos/seed/3a/800/600",
+                "https://picsum.photos/seed/3b/800/600"
+            ],
+            features: {
+                size: "18m²",
+                floor: "Ghorofa ya chini",
+                yearBuilt: 2015,
+                availableDate: "2026-09-10"
+            },
+            landlord: "Peter L.",
+            phone: "+255 714 567 890",
+            status: "available",
+            views: 67,
+            favorites: 12
+        }, {
+            id: 4,
+            title: "Studio Modern - Mwenge",
+            location: "Mwenge, Dar es Salaam",
+            price: 120000,
+            type: "studio",
+            bedrooms: 1,
+            bathrooms: 1,
+            parking: true,
+            amenities: ["Maji", "Umeme", "Wi-Fi", "Furnished"],
+            verified: true,
+            coords: [-6.7919, 39.2086],
+            description: "Studio ya mtu mmoja au wawili, karibu na vituo vya mabasi na masoko. Samani tayari.",
+            images: [
+                "https://picsum.photos/seed/4a/800/600",
+                "https://picsum.photos/seed/4b/800/600"
+            ],
+            features: {
+                size: "30m²",
+                floor: "Ghorofa ya 3",
+                yearBuilt: 2021,
+                availableDate: "2026-08-20"
+            },
+            landlord: "Grace M.",
+            phone: "+255 715 678 901",
+            status: "available",
+            views: 156,
+            favorites: 24
+        }, {
+            id: 5,
+            title: "Self-Contained - Ubungo",
+            location: "Ubungo, Dar es Salaam",
+            price: 180000,
+            type: "self-contained",
+            bedrooms: 2,
+            bathrooms: 1,
+            parking: true,
+            amenities: ["Maji", "Umeme", "Wi-Fi", "Parking", "Fence"],
+            verified: true,
+            coords: [-6.7845, 39.2012],
+            description: "Self-contained yenye vyumba 2, sebule na jikoni. Iko karibu na barabara kuu.",
+            images: [
+                "https://picsum.photos/seed/5a/800/600",
+                "https://picsum.photos/seed/5b/800/600"
+            ],
+            features: {
+                size: "45m²",
+                floor: "Ghorofa ya chini",
+                yearBuilt: 2019,
+                availableDate: "2026-09-05"
+            },
+            landlord: "James N.",
+            phone: "+255 716 789 012",
+            status: "available",
+            views: 98,
+            favorites: 16
+        }, {
+            id: 6,
+            title: "Hostel - Kijitonyama",
+            location: "Kijitonyama, Dar es Salaam",
+            price: 50000,
+            type: "chumba",
+            bedrooms: 1,
+            bathrooms: 0,
+            parking: false,
+            amenities: ["Maji", "Umeme", "Wi-Fi"],
+            verified: false,
+            coords: [-6.7924, 39.2111],
+            description: "Hostel ya wanafunzi, karibu na chuo kikuu. Bei nafuu na mazingira mazuri.",
+            images: [
+                "https://picsum.photos/seed/6a/800/600",
+                "https://picsum.photos/seed/6b/800/600"
+            ],
+            features: {
+                size: "12m²",
+                floor: "Ghorofa ya 2",
+                yearBuilt: 2010,
+                availableDate: "2026-09-01"
+            },
+            landlord: "Anna P.",
+            phone: "+255 717 890 123",
+            status: "available",
+            views: 43,
+            favorites: 8
+        }];
+
+        // ============================================================
+        // 2. STATE MANAGEMENT
+        // ============================================================
+        const AppState = {
+            currentPage: 'home',
+            currentTheme: localStorage.getItem('chumbachap-theme') || 'light',
+            sortOrder: 'newest',
+            currentFilter: 'all',
+            searchQuery: '',
+            favorites: JSON.parse(localStorage.getItem('chumbachap-favorites') || '[]'),
+            mapInstance: null,
+            mapMarkers: [],
+            currentMapView: 'all',
+            isMapInitialized: false
+        };
+
+        // ============================================================
+        // 3. NAVIGATION SYSTEM
+        // ============================================================
+        function navigateTo(page) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+
+            // Show target page
+            const target = document.getElementById('page-' + page);
+            if (target) target.classList.add('active');
+
+            // Update nav items
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                const isActive = btn.dataset.page === page;
+                btn.classList.toggle('active', isActive);
+                if (isActive) {
+                    btn.setAttribute('aria-current', 'page');
+                } else {
+                    btn.removeAttribute('aria-current');
+                }
+            });
+
+            AppState.currentPage = page;
+
+            // Page-specific initialization
+            if (page === 'home') renderHomeListings();
+            if (page === 'listings') renderAllListings();
+            if (page === 'map') {
+                setTimeout(initMap, 300);
+            }
+
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            // Update URL hash
+            history.pushState(null, '', '#' + page);
+        }
+
+        // Handle browser back/forward
+        window.addEventListener('popstate', () => {
+            const hash = window.location.hash.replace('#', '') || 'home';
+            if (hash !== AppState.currentPage) {
+                navigateTo(hash);
+            }
+        });
+
+        // ============================================================
+        // 4. LISTINGS RENDERER
+        // ============================================================
+        function renderListings(containerId, data, horizontal = false) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+
+            if (!data || data.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align:center;padding:40px 20px;color:var(--text-muted);">
+                        <div style="font-size:3rem;margin-bottom:12px;">🏠</div>
+                        <h3>Hakuna vyumba vinavyolingana</h3>
+                        <p>Jaribu kubadilisha vigezo vya utafutaji</p>
+                    </div>
+                `;
+                return;
+            }
+
+            if (horizontal) {
+                // Horizontal scroll view
+                container.innerHTML = data.map(l => `
+                    <div class="listing-card-horizontal" onclick="showListingDetail(${l.id})">
+                        <div class="img-wrapper">
+                            <img src="${l.images[0]}" alt="${l.title}" loading="lazy">
+                            ${l.verified ? '<span class="badge badge-verified badge-top"><i class="fas fa-check-circle"></i> Imethibitishwa</span>' : ''}
+                            <button class="favorite-btn ${AppState.favorites.includes(l.id) ? 'active' : ''}" 
+                                    onclick="event.stopPropagation(); toggleFavorite(${l.id})">
+                                <i class="fas fa-heart"></i>
+                            </button>
+                            <span class="badge badge-success badge-top-right">${l.status === 'available' ? 'Inapatikana' : 'Imekodwa'}</span>
+                        </div>
+                        <div class="body">
+                            <div class="title">${l.title}</div>
+                            <div class="location"><i class="fas fa-map-pin"></i> ${l.location}</div>
+                            <div class="price">TZS ${l.price.toLocaleString()}/mwezi</div>
+                            <div class="amenities-mini">
+                                <span><i class="fas fa-bed"></i> ${l.bedrooms}</span>
+                                <span><i class="fas fa-bath"></i> ${l.bathrooms}</span>
+                                ${l.parking ? '<span><i class="fas fa-car"></i></span>' : ''}
+                                <span><i class="fas fa-eye"></i> ${l.views}</span>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                // Vertical grid view
+                container.innerHTML = data.map(l => `
+                    <div class="listing-card-vertical">
+                        <div class="img-wrapper">
+                            <img src="${l.images[0]}" alt="${l.title}" loading="lazy">
+                            ${l.verified ? '<span class="badge badge-verified badge-top"><i class="fas fa-check-circle"></i> Imethibitishwa</span>' : ''}
+                            ${l.status === 'available' ? '<span class="badge badge-success badge-top-right">Inapatikana</span>' : '<span class="badge badge-warning badge-top-right">Imekodwa</span>'}
+                            <span class="property-id">#${l.id}</span>
+                        </div>
+                        <div class="body">
+                            <div class="title-row">
+                                <span class="title">${l.title}</span>
+                                <span class="price">TZS ${l.price.toLocaleString()}</span>
+                            </div>
+                            <div class="location"><i class="fas fa-map-pin"></i> ${l.location}</div>
+                            <div class="features">
+                                <span><i class="fas fa-bed"></i> ${l.bedrooms} Chumba</span>
+                                <span><i class="fas fa-bath"></i> ${l.bathrooms} Bafu</span>
+                                ${l.parking ? '<span><i class="fas fa-car"></i> Parking</span>' : ''}
+                            </div>
+                            <div class="amenities-tags">
+                                ${l.amenities.slice(0, 4).map(a => `<span>${a}</span>`).join('')}
+                            </div>
+                            <div class="actions">
+                                <button class="btn-detail" onclick="showListingDetail(${l.id})">
+                                    <i class="fas fa-eye"></i> Maelezo
+                                </button>
+                                <button class="btn-whatsapp" onclick="sendWhatsApp(${l.id})">
+                                    <i class="fab fa-whatsapp"></i> Ulizia
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // Update count
+            const countEl = document.getElementById('listingCount');
+            if (countEl) countEl.textContent = `Vyumba ${data.length}`;
+        }
+
+        function renderHomeListings() {
+            const featured = [...LISTINGS].sort((a, b) => b.views - a.views).slice(0, 5);
+            renderListings('homeListings', featured, true);
+        }
+
+        function renderAllListings() {
+            let data = [...LISTINGS];
+
+            // Apply search filter
+            if (AppState.searchQuery) {
+                const q = AppState.searchQuery.toLowerCase();
+                data = data.filter(l =>
+                    l.title.toLowerCase().includes(q) ||
+                    l.location.toLowerCase().includes(q)
+                );
+            }
+
+            // Apply type filter
+            if (AppState.currentFilter !== 'all') {
+                data = data.filter(l => l.type === AppState.currentFilter);
+            }
+
+            // Apply sort
+            if (AppState.sortOrder === 'newest') {
+                data.sort((a, b) => b.id - a.id);
+            } else if (AppState.sortOrder === 'price-low') {
+                data.sort((a, b) => a.price - b.price);
+            } else if (AppState.sortOrder === 'price-high') {
+                data.sort((a, b) => b.price - a.price);
+            } else if (AppState.sortOrder === 'popular') {
+                data.sort((a, b) => b.views - a.views);
+            }
+
+            renderListings('allListings', data, false);
+        }
+
+        // ============================================================
+        // 5. SEARCH & FILTER
+        // ============================================================
+        function performSearch() {
+            const input = document.getElementById('searchInput');
+            AppState.searchQuery = input ? input.value.trim() : '';
+            renderAllListings();
+
+            // Navigate to listings page
+            if (AppState.currentPage !== 'listings') {
+                navigateTo('listings');
+            }
+
+            if (AppState.searchQuery) {
+                showToast(`🔍 Tafuta "${AppState.searchQuery}"`, 'info');
+            }
+        }
+
+        // Enter key on search
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('searchInput');
+            if (searchInput) {
+                searchInput.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter') performSearch();
+                });
+            }
+        });
+
+        // Filter chips
+        function setupFilterChips() {
+            const chips = document.querySelectorAll('#filterChips .chip');
+            chips.forEach(chip => {
+                chip.addEventListener('click', function() {
+                    chips.forEach(c => c.classList.remove('active'));
+                    this.classList.add('active');
+                    AppState.currentFilter = this.dataset.filter;
+                    renderAllListings();
+                    if (AppState.currentPage !== 'listings') {
+                        navigateTo('listings');
+                    }
+                });
+            });
+        }
+
+        function filterByType(type) {
+            AppState.currentFilter = type;
+            // Update chips
+            document.querySelectorAll('#filterChips .chip').forEach(chip => {
+                chip.classList.toggle('active', chip.dataset.filter === type);
+            });
+            renderAllListings();
+        }
+
+        function searchByLocation(location) {
+            document.getElementById('searchInput').value = location;
+            AppState.searchQuery = location;
+            renderAllListings();
+            navigateTo('listings');
+            showToast(`📍 Tafuta "${location}"`, 'info');
+        }
+
+        function toggleSort() {
+            const orders = ['newest', 'price-low', 'price-high', 'popular'];
+            const labels = ['Pya', 'Bei: Chini', 'Bei: Juu', 'Maarufu'];
+            const currentIndex = orders.indexOf(AppState.sortOrder);
+            const nextIndex = (currentIndex + 1) % orders.length;
+            AppState.sortOrder = orders[nextIndex];
+            renderAllListings();
+            showToast(`📊 Imepangwa: ${labels[nextIndex]}`, 'info');
+        }
+
+        // ============================================================
+        // 6. WHATSAPP INTEGRATION
+        // ============================================================
+        function sendWhatsApp(id) {
+            const l = LISTINGS.find(item => item.id === id);
+            if (!l) {
+                showToast('Chumba hakijapatikana', 'error');
+                return;
+            }
+
+            const msg = `Habari ChumbaChap 👋,
+
+Nimeona chumba hiki kwenye jukwaa lako:
+
+🏠 ${l.title}
+📍 ${l.location}
+💰 TZS ${l.price.toLocaleString()}/mwezi
+🛏️ Vyumba: ${l.bedrooms} | 🛁 Bafu: ${l.bathrooms}
+🔗 https://chumbachap.com/property/${l.id}
+
+Naomba maelezo zaidi kuhusu upatikanaji na namna ya kukiona.
+
+Asante!`;
+
+            const phone = '255610222824';
+            const url = `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
+            window.open(url, '_blank');
+
+            // Track inquiry
+            console.log(`📊 Inquiry sent for property #${id}`);
+        }
+
+        // ============================================================
+        // 7. FAVORITES SYSTEM
+        // ============================================================
+        function toggleFavorite(id) {
+            const index = AppState.favorites.indexOf(id);
+            if (index > -1) {
+                AppState.favorites.splice(index, 1);
+                showToast('❤️ Imeondolewa kwenye favorites', 'info');
+            } else {
+                AppState.favorites.push(id);
+                showToast('❤️ Imeongezwa kwenye favorites', 'success');
+            }
+            localStorage.setItem('chumbachap-favorites', JSON.stringify(AppState.favorites));
+            renderHomeListings();
+            renderAllListings();
+        }
+
+        function isFavorite(id) {
+            return AppState.favorites.includes(id);
+        }
+
+        // ============================================================
+        // 8. MODAL SYSTEM (Bottom Sheet)
+        // ============================================================
+        function showListingDetail(id) {
+            const l = LISTINGS.find(item => item.id === id);
+            if (!l) {
+                showToast('Chumba hakijapatikana', 'error');
+                return;
+            }
+
+            const modalTitle = document.getElementById('modalTitle');
+            const modalBody = document.getElementById('modalBody');
+
+            modalTitle.textContent = l.title;
+
+            // Build image gallery
+            let galleryHtml = '';
+            if (l.images && l.images.length > 0) {
+                galleryHtml = `
+                    <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:12px;">
+                        ${l.images.map(img => `
+                            <img src="${img}" alt="${l.title}" style="width:100px;height:80px;object-fit:cover;border-radius:8px;flex-shrink:0;cursor:pointer;" onclick="this.parentElement.parentElement.querySelector('img.main-img').src=this.src;">
+                        `).join('')}
+                    </div>
+                    <img src="${l.images[0]}" alt="${l.title}" class="main-img" style="width:100%;border-radius:12px;margin-bottom:12px;">
+                `;
+            }
+
+            modalBody.innerHTML = `
+                ${galleryHtml}
+
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                    <span style="font-size:1.2rem;font-weight:700;color:var(--primary);">
+                        TZS ${l.price.toLocaleString()}/mwezi
+                    </span>
+                    ${l.verified ? '<span class="badge badge-verified"><i class="fas fa-check-circle"></i> Imethibitishwa</span>' : ''}
+                </div>
+
+                <div style="margin-bottom:8px;display:flex;gap:16px;font-size:0.9rem;color:var(--text-muted);">
+                    <span><i class="fas fa-bed"></i> ${l.bedrooms} Chumba</span>
+                    <span><i class="fas fa-bath"></i> ${l.bathrooms} Bafu</span>
+                    ${l.parking ? '<span><i class="fas fa-car"></i> Parking</span>' : ''}
+                </div>
+
+                <div style="margin-bottom:12px;">
+                    <span style="font-weight:600;">📍 ${l.location}</span>
+                </div>
+
+                <div style="margin-bottom:12px;">
+                    <p style="color:var(--text-secondary);">${l.description}</p>
+                </div>
+
+                <div style="margin-bottom:12px;">
+                    <span style="font-weight:600;">🛎️ Huduma:</span>
+                    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;">
+                        ${l.amenities.map(a => `<span class="badge badge-info" style="background:var(--bg-primary);color:var(--text-secondary);border:1px solid var(--border-color);">${a}</span>`).join('')}
+                    </div>
+                </div>
+
+                <div style="background:var(--bg-primary);border-radius:var(--border-radius-md);padding:12px;margin-bottom:12px;">
+                    <div class="detail-row"><span class="label">🏷️ Kitambulisho</span><span class="value">#${l.id}</span></div>
+                    <div class="detail-row"><span class="label">📐 Ukubwa</span><span class="value">${l.features.size}</span></div>
+                    <div class="detail-row"><span class="label">🏗️ Ghorofa</span><span class="value">${l.features.floor}</span></div>
+                    <div class="detail-row"><span class="label">📅 Mwaka</span><span class="value">${l.features.yearBuilt}</span></div>
+                    <div class="detail-row"><span class="label">📆 Inapatikana</span><span class="value">${l.features.availableDate}</span></div>
+                    <div class="detail-row"><span class="label">👤 Mwenye nyumba</span><span class="value">${l.landlord}</span></div>
+                </div>
+
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                    <button class="btn-whatsapp" style="flex:2;padding:14px;border:none;border-radius:12px;font-weight:600;font-size:1rem;cursor:pointer;background:var(--whatsapp);color:white;" onclick="sendWhatsApp(${l.id}); closeModal();">
+                        <i class="fab fa-whatsapp"></i> Ulizia Sasa
+                    </button>
+                    <button class="btn-detail" style="flex:1;padding:14px;border:1px solid var(--border-color);border-radius:12px;font-weight:600;font-size:1rem;cursor:pointer;background:var(--bg-primary);color:var(--text-primary);" onclick="toggleFavorite(${l.id}); showListingDetail(${l.id});">
+                        <i class="fas fa-heart" style="color:${AppState.favorites.includes(l.id) ? '#ef4444' : 'inherit'}"></i>
+                    </button>
+                </div>
+            `;
+
+            document.getElementById('modalOverlay').classList.add('open');
+        }
+
+        function showService(type) {
+            const services = {
+                moving: {
+                    title: '🚚 Huduma za Kuhamisha',
+                    desc: `Gari kubwa (TZS 80,000 - 150,000) · Gari ndogo (TZS 40,000 - 70,000) · Wafanyakazi (TZS 20,000 kila mmoja)
+                    <br><br>✅ Bima ya mizigo · ✅ Wafanyakazi wenye uzoefu · ✅ Vifaa vya kuhamishia`
+                },
+                cleaning: {
+                    title: '🧹 Huduma za Usafi',
+                    desc: `Nyumba nzima (TZS 30,000 - 80,000) · Vyumba vya kulala (TZS 15,000 - 30,000) · Jikoni/Bafu (TZS 10,000 - 20,000)
+                    <br><br>✅ Kemikali za kisasa · ✅ Wataalamu · ✅ Uhakikisho wa ubora`
+                },
+                furniture: {
+                    title: '🛋️ Kukodisha Samani',
+                    desc: `Kitanda na godoro (TZS 30,000/mwezi) · Kabati (TZS 20,000/mwezi) · Meza na viti (TZS 25,000/mwezi)
+                    <br><br>✅ Samani mpya · ✅ Uwasilishaji · ✅ Urekebishaji bure`
+                },
+                utilities: {
+                    title: '📶 Huduma za Mawasiliano',
+                    desc: `Wi-Fi ya haraka · Umeme wa kudumu · Maji safi
+                    <br><br>✅ Ufungaji bure · ✅ Usaidizi 24/7 · ✅ Bei nafuu`
+                },
+                painting: {
+                    title: '🎨 Huduma za Uchoraji',
+                    desc: `Chumba kimoja (TZS 50,000) · Vyumba viwili (TZS 80,000) · Nyumba nzima (TZS 150,000)
+                    <br><br>✅ Rangi bora · ✅ Wataalamu · ✅ Kazi ya haraka`
+                },
+                security: {
+                    title: '🔒 Huduma za Usalama',
+                    desc: `Milango ya usalama · Kamera za CCTV · Walinzi 24/7
+                    <br><br>✅ Ufungaji · ✅ Uhakikisho · ✅ Bei nafuu`
+                }
+            };
+
+            const s = services[type] || { title: 'Huduma', desc: 'Wasiliana nasi kwa maelezo zaidi.' };
+
+            document.getElementById('modalTitle').textContent = s.title;
+            document.getElementById('modalBody').innerHTML = `
+                <p>${s.desc}</p>
+                <div style="margin-top:16px;display:flex;flex-direction:column;gap:10px;">
+                    <button class="btn-whatsapp" style="padding:14px;border:none;border-radius:12px;font-weight:600;font-size:1rem;cursor:pointer;background:var(--whatsapp);color:white;" onclick="window.open('https://wa.me/255610222824','_blank'); closeModal();">
+                        <i class="fab fa-whatsapp"></i> Wasiliana Sasa
+                    </button>
+                    <button style="padding:12px;border:1px solid var(--border-color);border-radius:12px;font-weight:500;cursor:pointer;background:var(--bg-primary);color:var(--text-primary);" onclick="closeModal(); window.location.href='tel:+255610222824';">
+                        <i class="fas fa-phone"></i> Piga Simu
+                    </button>
+                </div>
+            `;
+
+            document.getElementById('modalOverlay').classList.add('open');
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('open');
+        }
+
+        // Close modal on backdrop click
+        document.getElementById('modalOverlay').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        // Close modal on escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        // ============================================================
+        // 9. MAP SYSTEM (Leaflet)
+        // ============================================================
+        let mapInstance = null;
+        let mapMarkers = [];
+
+        function initMap() {
+            const mapElement = document.getElementById('map');
+            if (!mapElement) return;
+
+            // Check if map already initialized
+            if (AppState.isMapInitialized && mapInstance) {
+                setTimeout(() => mapInstance.invalidateSize(), 100);
+                return;
+            }
+
+            try {
+                mapInstance = L.map('map', {
+                    center: [-6.7924, 39.2083],
+                    zoom: 13,
+                    zoomControl: true,
+                    scrollWheelZoom: true,
+                });
+
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '© OpenStreetMap contributors',
+                    maxZoom: 19,
+                }).addTo(mapInstance);
+
+                AppState.isMapInitialized = true;
+                updateMapMarkers('all');
+
+                // Handle resize
+                setTimeout(() => mapInstance.invalidateSize(), 300);
+
+                // Update marker count
+                document.getElementById('mapPropertyCount').textContent = `Vyumba ${LISTINGS.length}`;
+
+            } catch (error) {
+                console.error('Map initialization error:', error);
+                showToast('⚠️ Tatizo la ramani, jaribu tena', 'error');
+            }
+        }
+
+        function updateMapMarkers(filter) {
+            if (!mapInstance) return;
+
+            // Clear existing markers
+            mapMarkers.forEach(marker => mapInstance.removeLayer(marker));
+            mapMarkers = [];
+
+            let data = [...LISTINGS];
+
+            // Apply filter
+            if (filter !== 'all') {
+                const locationMap = {
+                    'sinza': 'Sinza',
+                    'mbezi': 'Mbezi',
+                    'kimara': 'Kimara',
+                    'mwenge': 'Mwenge'
+                };
+                const loc = locationMap[filter];
+                if (loc) {
+                    data = data.filter(l => l.location.includes(loc));
+                }
+            }
+
+            // Add markers
+            data.forEach(l => {
+                if (l.coords && l.coords.length === 2) {
+                    const marker = L.marker(l.coords, {
+                        title: l.title,
+                        riseOnHover: true,
+                    }).addTo(mapInstance);
+
+                    marker.bindPopup(`
+                        <div style="min-width:200px;max-width:280px;">
+                            <img src="${l.images[0]}" style="width:100%;height:120px;object-fit:cover;border-radius:8px;margin-bottom:8px;">
+                            <h4 style="margin:0 0 4px;font-size:1rem;">${l.title}</h4>
+                            <p style="margin:0 0 4px;font-size:0.85rem;color:#64748b;">${l.location}</p>
+                            <p style="margin:0 0 8px;font-weight:700;color:#1a73e8;font-size:1rem;">
+                                TZS ${l.price.toLocaleString()}/mwezi
+                            </p>
+                            <div style="display:flex;gap:8px;">
+                                <button onclick="showListingDetail(${l.id});" style="flex:1;padding:6px 12px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;cursor:pointer;font-size:0.8rem;">
+                                    <i class="fas fa-eye"></i> Maelezo
+                                </button>
+                                <button onclick="sendWhatsApp(${l.id});" style="flex:1;padding:6px 12px;border:none;border-radius:8px;background:#25D366;color:white;cursor:pointer;font-size:0.8rem;">
+                                    <i class="fab fa-whatsapp"></i> Ulizia
+                                </button>
+                            </div>
+                        </div>
+                    `, {
+                        maxWidth: 300,
+                        className: 'custom-popup'
+                    });
+
+                    mapMarkers.push(marker);
+                }
+            });
+
+            // Update count
+            document.getElementById('mapPropertyCount').textContent = `Vyumba ${data.length}`;
+
+            // Fit bounds if there are markers
+            if (mapMarkers.length > 0) {
+                const group = L.featureGroup(mapMarkers);
+                mapInstance.fitBounds(group.getBounds().pad(0.1));
+            } else {
+                mapInstance.setView([-6.7924, 39.2083], 13);
+            }
+
+            // Add cluster if more than 10 markers
+            if (mapMarkers.length > 10) {
+                // We would use Leaflet.markercluster here in production
+                console.log(`📊 ${mapMarkers.length} markers on map`);
+            }
+        }
+
+        function setMapView(view) {
+            AppState.currentMapView = view;
+
+            // Update button states
+            document.querySelectorAll('.map-controls button').forEach(btn => {
+                btn.classList.toggle('active', btn.textContent.trim().toLowerCase() === view ||
+                    btn.textContent.trim().toLowerCase() === 'all' && view === 'all' ||
+                    btn.textContent.trim().toLowerCase() === 'karibu' && view === 'nearme');
+            });
+
+            if (view === 'nearme') {
+                // Get current location
+                if (navigator.geolocation) {
+                    navigator.geolocation.getCurrentPosition(
+                        function(pos) {
+                            const { latitude, longitude } = pos.coords;
+                            if (mapInstance) {
+                                mapInstance.setView([latitude, longitude], 15);
+                                showToast('📍 Uko kwenye ramani', 'success');
+                            }
+                        },
+                        function() {
+                            showToast('⚠️ Haiwezi kupata eneo lako', 'error');
+                            updateMapMarkers('all');
+                        }
+                    );
+                } else {
+                    showToast('⚠️ Geolocation haitumiki', 'error');
+                }
+            } else {
+                updateMapMarkers(view);
+            }
+        }
+
+        // ============================================================
+        // 10. THEME SYSTEM
+        // ============================================================
+        function toggleTheme() {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            const newTheme = isDark ? 'light' : 'dark';
+
+            if (newTheme === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                document.getElementById('themeIcon').className = 'fas fa-sun';
+            } else {
+                document.documentElement.removeAttribute('data-theme');
+                document.getElementById('themeIcon').className = 'fas fa-moon';
+            }
+
+            localStorage.setItem('chumbachap-theme', newTheme);
+            AppState.currentTheme = newTheme;
+        }
+
+        // ============================================================
+        // 11. TOAST NOTIFICATION
+        // ============================================================
+        function showToast(message, type = 'info') {
+            const existing = document.querySelector('.toast');
+            if (existing) {
+                existing.style.animation = 'toastOut 0.3s ease';
+                setTimeout(() => existing.remove(), 300);
+            }
+
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.innerHTML = message;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.animation = 'toastOut 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // ============================================================
+        // 12. INITIALIZATION
+        // ============================================================
+        document.addEventListener('DOMContentLoaded', function() {
+            // 12.1 Theme initialization
+            if (AppState.currentTheme === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                document.getElementById('themeIcon').className = 'fas fa-sun';
+            }
+
+            // 12.2 Handle hash-based navigation
+            const hash = window.location.hash.replace('#', '') || 'home';
+            if (hash !== 'home') {
+                navigateTo(hash);
+            } else {
+                renderHomeListings();
+                renderAllListings();
+            }
+
+            // 12.3 Setup filter chips
+            setupFilterChips();
+
+            // 12.4 Initialize map if map page is default
+            if (hash === 'map') {
+                setTimeout(initMap, 400);
+            }
+
+            // 12.5 Bottom nav click handlers
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    navigateTo(this.dataset.page);
+                });
+            });
+
+            // 12.6 Map tab click handler (ensure map initializes)
+            document.querySelector('[data-page="map"]').addEventListener('click', function() {
+                setTimeout(initMap, 300);
+            });
+
+            // 12.7 Log startup
+            console.log('🏠 ChumbaChap v2.0.0 - Tanzania\'s Real Estate Super App');
+            console.log(`📊 ${LISTINGS.length} properties loaded`);
+            console.log(`❤️ ${AppState.favorites.length} favorites saved`);
+
+            // 12.8 Update stats dynamically
+            const statProperties = document.getElementById('statProperties');
+            const statLandlords = document.getElementById('statLandlords');
+            const statAgents = document.getElementById('statAgents');
+
+            if (statProperties) {
+                const uniqueLandlords = new Set(LISTINGS.map(l => l.landlord)).size;
+                const uniqueLocations = new Set(LISTINGS.map(l => l.location.split(',')[0].trim())).size;
+
+                statProperties.textContent = `${LISTINGS.length}+`;
+                statLandlords.textContent = `${uniqueLandlords}+`;
+                statAgents.textContent = `${Math.ceil(uniqueLocations * 0.7)}+`;
+            }
+
+            // 12.9 Service worker registration (for PWA)
+            if ('serviceWorker' in navigator) {
+                // Uncomment for production
+                // navigator.serviceWorker.register('/sw.js');
+            }
+
+            console.log('✅ ChumbaChap initialized successfully');
+        });
+
+        // ============================================================
+        // 13. ERROR HANDLING
+        // ============================================================
+        window.onerror = function(message, source, lineno, colno, error) {
+            console.error('🚨 Application Error:', { message, source, lineno, colno, error });
+            showToast('⚠️ Tatizo limetokea, jaribu tena', 'error');
+            return true;
+        };
+
+        // Handle unhandled promise rejections
+        window.addEventListener('unhandledrejection', function(e) {
+            console.error('🚨 Unhandled Rejection:', e.reason);
+            showToast('⚠️ Tatizo la mfumo, jaribu tena', 'error');
+        });
+
+        // ============================================================
+        // 14. EXPOSE TO GLOBAL SCOPE (for inline onclick handlers)
+        // ============================================================
+        window.navigateTo = navigateTo;
+        window.performSearch = performSearch;
+        window.filterByType = filterByType;
+        window.searchByLocation = searchByLocation;
+        window.toggleSort = toggleSort;
+        window.sendWhatsApp = sendWhatsApp;
+        window.toggleFavorite = toggleFavorite;
+        window.isFavorite = isFavorite;
+        window.showListingDetail = showListingDetail;
+        window.showService = showService;
+        window.closeModal = closeModal;
+        window.toggleTheme = toggleTheme;
+        window.initMap = initMap;
+        window.setMapView = setMapView;
+        window.showToast = showToast;
+        window.renderHomeListings = renderHomeListings;
+        window.renderAllListings = renderAllListings;
+    </script>
+</body>
+</html>
